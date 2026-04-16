@@ -1,0 +1,9 @@
+<li [class.completed]="task().done">
+  <span>{{ task().title | titlecase }}</span>
+  —
+  <span>{{ task().desc | titlecase }}</span>
+  —
+  <span>{{ task().date | date: 'dd MMM yyyy' }}</span>
+  <button type="button" (click)="toggleDone()">✅</button>
+  <button type="button" (click)="emitDelete()">❌</button>
+</li>

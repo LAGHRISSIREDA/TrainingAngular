@@ -1,0 +1,10 @@
+<section class="task-list">
+  <h2>Liste des tâches</h2>
+  <ul>
+    @for (task of tasksService.tasks(); track task.id) {
+      <app-task-item [task]="task" (deleteTask)="onDelete($event)" />
+    } @empty {
+      <li>Aucune tâche pour le moment.</li>
+    }
+  </ul>
+</section>

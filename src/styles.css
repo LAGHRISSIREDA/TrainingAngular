@@ -1,0 +1,13 @@
+/* You can add global styles to this file, and also import other style files */
+
+.completed {
+  text-decoration: line-through;
+}
+
+nav a.active-link {
+  font-weight: bold;
+}
+
+nav a {
+  margin-right: 1rem;
+}

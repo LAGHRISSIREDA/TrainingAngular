@@ -1,0 +1,23 @@
+<section class="task-add">
+  <h2>Nouvelle tâche</h2>
+  <div class="fields">
+    <label>
+      Titre
+      <input type="text" [value]="defaultTitle" #taskTitle />
+    </label>
+    <label>
+      Description
+      <input type="text" #taskDesc />
+    </label>
+    <label>
+      Date
+      <input type="date" #taskDate />
+    </label>
+  </div>
+  <button
+    type="button"
+    (click)="addTask(taskTitle.value, taskDesc.value, taskDate.value)"
+  >
+    Add
+  </button>
+</section>
