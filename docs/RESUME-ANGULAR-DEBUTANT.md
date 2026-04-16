@@ -1,89 +1,412 @@
-# Résumé pédagogique — Angular (projet Task Manager)
+# Guide Angular pour débutants — concepts + exemples (projet Task Manager)
 
-**Public :** débutant  
-**Projet :** application de gestion de tâches (liste, ajout, suppression, marquer terminé)  
-**Stack :** Angular 21, TypeScript, standalone components, signals, HttpClient, routing
+**Objectif :** comprendre **ce qu’est Angular**, **à quoi servent les pièces du puzzle**, et voir **un petit extrait de code** pour chaque idée.  
+**Projet fil rouge :** une app de **tâches** (liste, ajout, suppression, terminé), comme dans le support 1kB.
 
 ---
 
-## 1. Qu’est-ce qu’Angular ?
+# Partie A — Angular, c’est quoi exactement ?
 
-Angular est un **framework** pour construire des **SPA** (Single Page Applications) : une seule page HTML est chargée, puis le JavaScript met à jour l’écran sans recharger toute la page.
+## A1. Framework, pas une simple librairie
 
-**Idées clés :**
+- Une **librairie** (ex. une lib pour des graphiques) : vous l’appelez dans *votre* code quand vous voulez.
+- Un **framework** comme Angular : il **structure** toute l’application (organisation des fichiers, cycle de vie des écrans, navigation, injection de services). Vous **remplissez** les cases (composants, routes, services) selon ses règles.
 
-| Concept | Rôle |
+**En une phrase :** Angular vous aide à construire une **application web** où l’interface se met à jour **sans recharger la page** à chaque clic, en gardant le code **organisé** et **testable**.
+
+## A2. SPA (Single Page Application)
+
+| Site « classique » (multi-pages) | SPA (Angular, React, Vue…) |
+|----------------------------------|-----------------------------|
+| Chaque lien charge une **nouvelle page HTML** depuis le serveur. | On charge **une fois** `index.html` + le bundle JavaScript. |
+| Le serveur renvoie souvent du HTML **déjà prêt**. | Le serveur renvoie souvent du **JSON** ; le **navigateur** met à jour le DOM. |
+
+**Exemple concret :** dans Gmail ou Google Maps, vous restez sur la même « page » : le contenu change sans flash blanc complet. Angular sert à **fabriquer** ce type d’expérience.
+
+## A3. Pourquoi Angular impose TypeScript
+
+Angular est écrit pour **TypeScript** (JavaScript + types). Les types aident à :
+
+- attraper des erreurs **avant** l’exécution (ex. passer un `string` là où un `number` est attendu) ;
+- **autocomplétion** dans l’éditeur ;
+- documenter **ce qu’est** une `Task` (titre, date, etc.).
+
+**Petit exemple sans Angular (TypeScript pur) :**
+
+```typescript
+type Task = { title: string; done: boolean };
+
+function line(t: Task): string {
+  return `${t.title} — ${t.done ? 'fait' : 'à faire'}`;
+}
+```
+
+Ici, `Task` décrit la **forme** du données. Angular utilise la même idée partout dans l’app.
+
+## A4. Les piliers du framework (vue d’ensemble)
+
+| Pilier | Rôle |
 |--------|------|
-| **Composant** | Une brique UI = classe TypeScript + template HTML + styles |
-| **Service** | Logique réutilisable (données, appels HTTP), injecté où besoin |
-| **Binding** | Lier données (TypeScript) et vue (HTML) : `{{ }}`, `[prop]`, `(event)` |
-| **Routing** | Associer une URL à un composant (`/`, `/add`) |
-| **Injection de dépendances** | Angular fournit les services automatiquement (`inject()` ou constructeur) |
+| **Composants** | Une **brique d’interface** : logique + HTML + CSS. |
+| **Templates** | Le HTML qui **parle** à Angular (bindings, boucles, conditions). |
+| **Services** | Logique **partagée** (API, état métier) injectée là où besoin. |
+| **Routing** | Associer une **URL** (`/add`) à un **composant** (formulaire). |
+| **Injection de dépendances** | Angular **crée** et **fournit** les services (vous ne faites pas `new MyService()` partout). |
 
-**Exemple minimal de composant (standalone) :**
+---
+
+# Partie B — Chaque concept, avec un mini-exemple
+
+## B1. Composant : la brique de base
+
+Un composant = **une classe TypeScript** décorée avec `@Component` + **un template** (HTML) + **optionnellement** du CSS.
+
+**Exemple minimal (standalone, Angular moderne) :**
 
 ```typescript
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-exemple',
+  selector: 'app-hello',
   standalone: true,
   template: `<p>{{ message }}</p>`,
 })
-export class Exemple {
-  message = 'Bonjour';
+export class Hello {
+  message = 'Bonjour Angular';
+}
+```
+
+**À retenir :**
+
+- `selector: 'app-hello'` → vous placez `<app-hello></app-hello>` dans un autre template.
+- `standalone: true` → pas besoin de `NgModule` pour ce composant (démarage courant en v17+).
+- `{{ message }}` → **interpolation** : affiche la valeur de `message` dans le HTML.
+
+**Dans le navigateur :** le `<p>` affiche `Bonjour Angular`.
+
+---
+
+## B2. Interpolation `{{ }}`
+
+Affiche une **expression** liée au composant.
+
+```html
+{{ title }}
+{{ 1 + 1 }}
+{{ user().name }}
+```
+
+**Règle :** l’expression est évaluée dans le **contexte du composant** (propriétés et méthodes **publiques**).
+
+---
+
+## B3. Binding de propriété `[property]="..."`
+
+Vous **passez une valeur** du TypeScript vers une **propriété** du DOM ou d’un composant enfant.
+
+```html
+<!-- Valeur dynamique du placeholder -->
+<input [placeholder]="hint" />
+
+<!-- Image dont l'URL vient du composant -->
+<img [src]="logoUrl" alt="Logo" />
+```
+
+**Sans crochets** : `src="logoUrl"` serait une **chaîne littérale** `"logoUrl"`, pas la variable.
+
+---
+
+## B4. Binding d’événement `(event)="..."`
+
+Écoute un événement DOM (ou custom) et appelle une **méthode** du composant.
+
+```html
+<button type="button" (click)="save()">Enregistrer</button>
+```
+
+```typescript
+export class Form {
+  save(): void {
+    console.log('clic enregistrer');
+  }
+}
+```
+
+**`$event`** : contient l’objet événement (ex. `MouseEvent`).
+
+```html
+<button (click)="logCoords($event)">Clique</button>
+```
+
+```typescript
+logCoords(event: MouseEvent): void {
+  console.log(event.clientX, event.clientY);
 }
 ```
 
 ---
 
-## 2. Installation et création du projet (équivalent TP 1–2)
+## B5. Référence de template `#nom`
 
-1. **Node.js** installé (`node -v`, `npm -v`).
-2. **Angular CLI** : `npm install -g @angular/cli` (ou `npx @angular/cli`).
-3. **Créer l’app** : `ng new angular-training` — CSS, sans SSR si le support le demande.
-4. **Lancer** : `npm run start` → navigateur sur `http://localhost:4200`.
+Pour lire la valeur d’un `<input>` sans formulaire réactif au début du cours :
 
-**Fichiers importants :**
+```html
+<input #email type="email" />
+<button (click)="send(email.value)">Envoyer</button>
+```
 
-- `src/index.html` : contient `<app-root></app-root>` (point d’ancrage).
-- `src/main.ts` : démarre l’application (`bootstrapApplication`).
-- `src/app/app.config.ts` : configuration globale (`provideRouter`, `provideHttpClient`, etc.).
-- `angular.json` : build, assets, styles.
+`#email` = variable **locale au template** qui pointe vers l’élément DOM.
 
 ---
 
-## 3. Structure de notre application
+## B6. Control flow : `@if`, `@for` (Angular 17+)
 
+Remplacent les anciennes directives `*ngIf` / `*ngFor` (toujours possibles, mais le nouveau flux est plus lisible).
+
+**Condition :**
+
+```html
+@if (isLoggedIn()) {
+  <p>Bienvenue</p>
+} @else {
+  <p>Connectez-vous</p>
+}
 ```
-src/app/
-  models/task.model.ts    → type Task + createTaskId()
-  tasks.ts                  → TasksService (données + HTTP)
-  app.ts / app.html         → racine : layout
-  app.routes.ts             → définition des routes
-  header/                   → titre + menu
-  layout/                   → en-tête + zone des pages
-  task-list/                → liste des tâches
-  task-add/                 → formulaire d’ajout
-  task-item/                → une ligne / carte tâche
+
+**Boucle avec `track` obligatoire :**
+
+```html
+<ul>
+  @for (item of items(); track item.id) {
+    <li>{{ item.label }}</li>
+  } @empty {
+    <li>Liste vide</li>
+  }
+</ul>
 ```
 
-**Flux utilisateur :**
-
-1. L’utilisateur arrive sur `/` → `TaskList` affiche les tâches.
-2. Clic sur « Ajouter » → `/add` → `TaskAdd` avec formulaire.
-3. Après ajout → navigation vers `/` avec liste mise à jour.
+**Pourquoi `track item.id` ?** Angular sait **quelle ligne** correspond à quelle donnée quand la liste change (performances + animations correctes).
 
 ---
 
-## 4. Modèle de données : `Task` et l’identifiant `id`
+## B7. Communication parent ↔ enfant : `@Input` / `input()` et `@Output` / `output()`
 
-**Pourquoi un `id` en `string` ?**
+**Parent** envoie un **input** vers l’enfant :
 
-- En **local**, on génère un identifiant unique avec le navigateur : `crypto.randomUUID()` (format UUID).
-- Avec une **API** (Mockoon, TP 17), le serveur renvoie souvent un **UUID** sous forme de chaîne.
+```typescript
+// enfant
+import { Component, input } from '@angular/core';
 
-**Exemple de type :**
+@Component({
+  selector: 'app-badge',
+  standalone: true,
+  template: `<span>{{ label() }}</span>`,
+})
+export class Badge {
+  label = input.required<string>();
+}
+```
+
+```html
+<!-- parent -->
+<app-badge [label]="'Urgent'" />
+```
+
+**Enfant** envoie un **événement** au parent :
+
+```typescript
+// enfant
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-pick',
+  standalone: true,
+  template: `<button (click)="chosen.emit('A')">Choisir A</button>`,
+})
+export class Pick {
+  chosen = output<string>();
+}
+```
+
+```html
+<!-- parent -->
+<app-pick (chosen)="onPick($event)" />
+```
+
+---
+
+## B8. Service + injection de dépendances
+
+Un **service** = classe avec `@Injectable`, souvent `providedIn: 'root'` pour **une seule instance** dans toute l’app.
+
+```typescript
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CounterService {
+  private count = 0;
+
+  increment(): number {
+    this.count += 1;
+    return this.count;
+  }
+}
+```
+
+**Utilisation dans un composant (fonction `inject`, moderne) :**
+
+```typescript
+import { Component, inject } from '@angular/core';
+import { CounterService } from './counter.service';
+
+@Component({
+  standalone: true,
+  template: `<button (click)="click()">{{ n }}</button>`,
+})
+export class Ui {
+  private counter = inject(CounterService);
+  n = 0;
+
+  click(): void {
+    this.n = this.counter.increment();
+  }
+}
+```
+
+**Pourquoi ne pas faire `new CounterService()` ?**  
+Pour que Angular gère **une** instance, les **tests** puissent remplacer le service par un faux, et les **dépendances** restent explicites.
+
+---
+
+## B9. Routing : URL → composant
+
+**Déclaration des routes** (`app.routes.ts`) :
+
+```typescript
+import { Routes } from '@angular/router';
+import { Home } from './home/home';
+import { About } from './about/about';
+
+export const routes: Routes = [
+  { path: '', component: Home },
+  { path: 'about', component: About },
+  { path: '**', redirectTo: '' },
+];
+```
+
+**Dans le template** : `<router-outlet />` = **emplacement** où Angular affiche le composant de la route active.
+
+**Navigation déclarative :**
+
+```html
+<a routerLink="/about">À propos</a>
+```
+
+**Navigation programmatique :**
+
+```typescript
+import { Router } from '@angular/router';
+import { inject } from '@angular/core';
+
+const router = inject(Router);
+router.navigate(['/about']);
+```
+
+---
+
+## B10. HttpClient et Observables (aperçu)
+
+Les appels HTTP en Angular retournent un **`Observable`** (RxJS) : un **flux** qui peut émettre une valeur puis se terminer.
+
+**Configuration minimale** (`app.config.ts`) :
+
+```typescript
+import { provideHttpClient } from '@angular/common/http';
+
+export const appConfig = {
+  providers: [provideHttpClient()],
+};
+```
+
+**Service :**
+
+```typescript
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+type User = { id: number; name: string };
+
+@Injectable({ providedIn: 'root' })
+export class UserApi {
+  private http = inject(HttpClient);
+
+  getAll(): Observable<User[]> {
+    return this.http.get<User[]>('https://api.example.com/users');
+  }
+}
+```
+
+**Composant (souscription simple) :**
+
+```typescript
+ngOnInit(): void {
+  this.userApi.getAll().subscribe((users) => {
+    console.log(users);
+  });
+}
+```
+
+**Astuce débutant :** dans les templates, le **pipe `async`** peut souscrire pour vous (et se désabonne à la destruction). Avec les **signals** mis à jour dans le service, on peut aussi exposer `tasks()` directement dans le template.
+
+---
+
+## B11. Signals (réactivité simple)
+
+Un **signal** est une valeur **réactive** : quand elle change, Angular peut mettre à jour le template.
+
+```typescript
+import { Component, signal, computed } from '@angular/core';
+
+@Component({
+  standalone: true,
+  template: `
+    <p>Compteur : {{ count() }}</p>
+    <button (click)="increment()">+1</button>
+  `,
+})
+export class Counter {
+  count = signal(0);
+
+  increment(): void {
+    this.count.update((v) => v + 1);
+  }
+}
+```
+
+**Double** : `count()` pour **lire** (dans le template ou en TS). `set` / `update` pour **écrire**.
+
+**Pourquoi c’est important en Angular récent (zoneless) :** sans Zone.js, la mise à jour de l’écran doit passer par des mécanismes **connus** d’Angular (signals, événements, async pipe, etc.).
+
+---
+
+## B12. Pipes (formatage dans le template)
+
+Un **pipe** transforme une valeur pour l’affichage.
+
+```html
+{{ 'hello world' | titlecase }}
+{{ prix | currency: 'EUR' }}
+{{ dateIso | date: 'dd/MM/yyyy' }}
+```
+
+**Important :** en standalone, importez le pipe (ex. `DatePipe`, `TitleCasePipe`) dans le `imports` du composant.
+
+---
+
+# Partie C — Comment notre projet Task Manager utilise tout ça
+
+## C1. Modèle `Task`
 
 ```typescript
 export type Task = {
@@ -99,187 +422,63 @@ export function createTaskId(): string {
 }
 ```
 
-**Règle :** on repère une tâche par **`task.id`**, pas par sa position dans le tableau (plus fiable après ajout/suppression ou sync API).
+- **`id`** : identifiant **stable** (UUID navigateur ou renvoyé par l’API Mockoon).
+- **Ne pas** se fier à l’**index** dans le tableau après suppressions ou sync serveur.
+
+## C2. Découpage des composants
+
+| Composant | Rôle |
+|-----------|------|
+| `App` | Racine : contient le `Layout`. |
+| `Layout` | Header + `<router-outlet />` pour les pages. |
+| `Header` | Titre + liens `routerLink` vers `/` et `/add`. |
+| `TaskList` | Charge les tâches, boucle `@for` sur `tasksService.tasks()`. |
+| `TaskAdd` | Formulaire `addTask` + `router.navigate(['/'])` après ajout. |
+| `TaskItem` | `input` `task`, boutons terminé / supprimer, `output` `deleteTask`. |
+
+## C3. Service `TasksService`
+
+- **HttpClient** pour `GET/POST/DELETE` sur `http://localhost:3000/tasks`.
+- **Signal** `tasks` pour la liste : la vue se met à jour quand le signal change.
+- **`catchError`** : si l’API n’est pas lancée, données de secours pour continuer à apprendre sans Mockoon.
+
+## C4. Fichiers de démarrage utiles à connaître
+
+| Fichier | Rôle |
+|---------|------|
+| `index.html` | `<app-root>` : montage de l’app. |
+| `main.ts` | `bootstrapApplication(App, appConfig)`. |
+| `app.config.ts` | `provideRouter`, `provideHttpClient`, etc. |
+| `app.routes.ts` | Tableau `Routes`. |
 
 ---
 
-## 5. Composants créés (équivalent TP 3–4, 13)
+# Partie D — Commandes CLI utiles
 
-### 5.1 Header (`app-header`)
-
-- Affiche le **titre** (« Task manager »).
-- Contient la **navigation** avec `routerLink` vers `/` et `/add`.
-
-**Exemple de lien de navigation :**
-
-```html
-<a routerLink="/" routerLinkActive="active-link">Liste</a>
-```
-
-### 5.2 Layout (`app-layout`)
-
-- Encadre la page : header + `<router-outlet />` où Angular insère le composant de la route active.
-
-### 5.3 TaskList, TaskAdd, TaskItem
-
-- **TaskList** : charge les données via le service, boucle `@for` sur les tâches.
-- **TaskAdd** : champs titre / description / date, bouton qui appelle le service puis `router.navigate(['/'])`.
-- **TaskItem** : reçoit une **tâche** en **input** ; boutons terminer / supprimer.
-
-**Communication parent → enfant (input) :**
-
-```typescript
-task = input.required<Task>();
-```
-
-**Enfant → parent (output) :**
-
-```typescript
-deleteTask = output<string>();
-```
-
-```html
-<app-task-item [task]="task" (deleteTask)="onDelete($event)" />
-```
-
----
-
-## 6. Binding (rappel cours)
-
-| Syntaxe | Nom | Exemple |
-|---------|-----|---------|
-| `{{ expr }}` | Interpolation | `{{ title }}` |
-| `[prop]="expr"` | Propriété | `[value]="defaultTitle"` |
-| `(event)="handler()"` | Événement | `(click)="addTask(...)"` |
-| `#ref` | Référence template | `#taskTitle` puis `taskTitle.value` |
-
----
-
-## 7. Control flow dans les templates (Angular 17+)
-
-Remplacement recommandé de `*ngFor` / `*ngIf` :
-
-```html
-@for (task of tasksService.tasks(); track task.id) {
-  <app-task-item [task]="task" />
-} @empty {
-  <li>Aucune tâche.</li>
-}
-```
-
-**`track task.id`** : aide Angular à identifier chaque ligne pour des mises à jour efficaces.
-
----
-
-## 8. Service `TasksService` (équivalent TP 15 + 17)
-
-**Rôles :**
-
-- Centraliser les **tâches** (ici un **signal** `tasks` pour la réactivité, adapté à Angular **sans Zone.js**).
-- Exposer **GET / POST / DELETE** vers `http://localhost:3000/tasks` quand l’API tourne.
-- En cas d’**erreur réseau**, comportement de **secours** (liste locale ou données initiales).
-
-**Injection :**
-
-```typescript
-private readonly http = inject(HttpClient);
-private readonly tasksWritable = signal<Task[]>([]);
-readonly tasks = this.tasksWritable.asReadonly();
-```
-
-**Pourquoi un signal ?**  
-En zoneless, mettre à jour une simple variable dans un `subscribe()` ne rafraîchit pas toujours la vue. Un **signal** mis à jour notifie Angular correctement.
-
-**Exemple d’appel HTTP typique :**
-
-```typescript
-this.http.get<Task[]>(API_URL).pipe(
-  tap((list) => this.tasksWritable.set(list)),
-  catchError(() => { /* secours */ return of([]); }),
-);
-```
-
----
-
-## 9. Routing (équivalent TP 16)
-
-**`app.routes.ts` :**
-
-```typescript
-export const routes: Routes = [
-  { path: '', component: TaskList },
-  { path: 'add', component: TaskAdd },
-  { path: '**', redirectTo: '' },
-];
-```
-
-- **`path: ''`** : page d’accueil.
-- **`router-outlet`** dans le layout : affiche `TaskList` ou `TaskAdd` selon l’URL.
-
----
-
-## 10. HttpClient (TP 17)
-
-1. **`provideHttpClient()`** dans `app.config.ts`.
-2. **`HttpClient`** injecté dans le service.
-3. **`get` / `post` / `delete`** retournent des **Observables** → on souscrit dans les composants ou on enchaîne avec `pipe` (`tap`, `switchMap`, `catchError`).
-
-**Mock API (support cours) :**
-
-```bash
-npm i -D @mockoon/cli
-npx mockoon-cli start -d https://raw.githubusercontent.com/255kb/trainings/refs/heads/main/angular-mock.json
-```
-
-API sur `http://localhost:3000/tasks`.
-
----
-
-## 11. Pipes (TP 12)
-
-Transformation dans le template :
-
-```html
-{{ task().title | titlecase }}
-{{ task().date | date: 'dd MMM yyyy' }}
-```
-
-Les pipes `DatePipe` et `TitleCasePipe` sont importés dans le composant qui les utilise (standalone).
-
----
-
-## 12. Styles (cartes, navigation, titre)
-
-- **Variables CSS** globales (`:root`) : couleurs, ombres, rayons.
-- **Header** : titre **centré**, **ombre portée** sur le texte, **carte** blanche avec ombre.
-- **Navigation** : liens en **pilules**, état actif avec dégradé.
-- **Listes / formulaire / tâches** : aspect **carte** (fond blanc, `border-radius`, `box-shadow`).
-
----
-
-## 13. Récapitulatif des commandes utiles
-
-| Action | Commande |
+| Besoin | Commande |
 |--------|----------|
-| Installer les dépendances | `npm install` |
-| Serveur de dev | `npm run start` |
-| Build production | `npm run build` |
-| Générer un composant | `ng generate component nom` |
-| Générer un service | `ng generate service nom` |
+| Installer les paquets | `npm install` |
+| Lancer le serveur de dev | `npm run start` |
+| Créer un composant | `ng generate component nom` |
+| Créer un service | `ng generate service nom` |
+| Build de production | `npm run build` |
 
 ---
 
-## 14. Ce que vous avez appris concrètement
+# Partie E — Pièges fréquents (débutants)
 
-1. Créer et structurer une **app Angular moderne** (standalone).
-2. Définir un **modèle TypeScript** et des **ids** stables (`string` + UUID).
-3. **Composer** l’UI avec plusieurs composants et **passer des données** (input/output).
-4. Utiliser un **service** + **injection** pour la logique métier et HTTP.
-5. Configurer le **routeur** et la **navigation**.
-6. Lier **template** et **logique** (binding, `@for`, pipes).
-7. Gérer l’**état réactif** avec des **signals** dans un contexte zoneless.
-8. Appliquer une **mise en forme** cohérente (cartes, navigation).
+1. **Oublier `imports`** dans `@Component` (standalone) : le template ne reconnaît pas `*`, `RouterLink`, `DatePipe`, etc.
+2. **Oublier `track`** dans `@for` → erreur de compilation.
+3. **Penser que `Observable` = `Promise`** : HTTP est **lazy** ; sans `subscribe` (ou pipe async / opérateurs), la requête **ne part pas** (selon le cas).
+4. **Mettre à jour un simple tableau** sans signal / sans détection adaptée en zoneless → l’écran ne se rafraîchit pas toujours.
 
 ---
 
-*Document généré pour accompagner le projet « angular-training » — Task Manager.*
+# Synthèse en une page
+
+**Angular** = framework pour **SPAs** structurées en **composants**, avec **services** injectables, **routing** par URL, **HTTP** typé, et **réactivité** moderne (**signals** + templates).  
+**Votre projet** applique ces idées avec : **types TypeScript** (`Task`), **UI découpée** (liste / formulaire / ligne), **navigation** (`/`, `/add`), **état** via **service + signal**, et **API** optionnelle (Mockoon).
+
+---
+
+*Document d’accompagnement — projet « angular-training » — Task Manager. À combiner avec la doc officielle : [angular.dev](https://angular.dev).*

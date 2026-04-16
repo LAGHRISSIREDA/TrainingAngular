@@ -1,23 +1,36 @@
 <section class="task-add">
   <h2>Nouvelle tâche</h2>
-  <div class="fields">
-    <label>
-      Titre
-      <input type="text" [value]="defaultTitle" #taskTitle />
-    </label>
-    <label>
-      Description
-      <input type="text" #taskDesc />
-    </label>
-    <label>
-      Date
-      <input type="date" #taskDate />
-    </label>
-  </div>
-  <button
-    type="button"
-    (click)="addTask(taskTitle.value, taskDesc.value, taskDate.value)"
-  >
-    Add
-  </button>
+
+  <form [formGroup]="form" (ngSubmit)="addTask()">
+    <div class="fields">
+      <label>
+        Titre
+        <input type="text" formControlName="title" />
+      </label>
+
+      @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+        <p>Le titre est obligatoire.</p>
+      }
+
+      <label>
+        Description
+        <input type="text" formControlName="desc" />
+      </label>
+
+      @if (form.controls.desc.touched && form.controls.desc.hasError('required')) {
+        <p>La description est obligatoire.</p>
+      }
+
+      <label>
+        Date
+        <input type="date" formControlName="date" />
+      </label>
+
+      @if (form.controls.date.touched && form.controls.date.hasError('required')) {
+        <p>La date est obligatoire.</p>
+      }
+    </div>
+
+    <button type="submit" [disabled]="form.invalid">Add</button>
+  </form>
 </section>

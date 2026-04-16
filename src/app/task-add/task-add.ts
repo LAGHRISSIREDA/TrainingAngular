@@ -1,22 +1,34 @@
 import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TasksService } from '../tasks';
 
 @Component({
   selector: 'app-task-add',
-  imports: [],
+  imports: [ReactiveFormsModule],
   templateUrl: './task-add.html',
   styleUrl: './task-add.css',
 })
 export class TaskAdd {
   private readonly tasksService = inject(TasksService);
   private readonly router = inject(Router);
+  private readonly fb = inject(FormBuilder);
 
-  readonly defaultTitle = 'New task';
+  form = this.fb.nonNullable.group({
+    title: ['New task', Validators.required],
+    desc: ['', Validators.required],
+    date: ['', Validators.required],
+    done: [false],
+  });
 
-  addTask(title: string, desc: string, date: string): void {
+  addTask(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
     this.tasksService
-      .addTask({ title, desc, date, done: false })
+      .addTask(this.form.getRawValue())
       .subscribe(() => this.router.navigate(['/']));
   }
 }

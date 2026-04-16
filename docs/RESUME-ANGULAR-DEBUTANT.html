@@ -1,0 +1,467 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guide Angular debutant — Task Manager</title>
+<style>
+@page { size: A4; margin: 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", system-ui, sans-serif; font-size: 10.5pt; line-height: 1.42; color: #1a2332; max-width: 900px; margin: 0 auto; padding: 14px 18px 36px; }
+h1 { font-size: 1.35rem; color: #364fc7; margin: 1.1rem 0 0.45rem; page-break-after: avoid; }
+h2 { font-size: 1.08rem; color: #1c2740; margin: 0.95rem 0 0.35rem; page-break-after: avoid; }
+h3 { font-size: 1rem; margin: 0.75rem 0 0.25rem; }
+p, li { margin: 0.35rem 0; }
+ul, ol { margin: 0.25rem 0 0.45rem 1.15rem; }
+table { width: 100%; border-collapse: collapse; margin: 0.45rem 0 0.65rem; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c5d0e0; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #eef2f8; }
+pre { background: #f4f6fa; border: 1px solid #dce3ee; border-radius: 7px; padding: 8px 10px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 8.8pt; page-break-inside: avoid; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; }
+pre code { font-size: 8.8pt; }
+hr { border: none; border-top: 1px solid #e0e6ef; margin: 0.85rem 0; }
+a { color: #364fc7; }
+@media print { body { padding: 0; } h1, h2 { page-break-after: avoid; } pre { page-break-inside: avoid; } }
+</style>
+</head>
+<body><h1>Guide Angular pour dÃ©butants â€” concepts + exemples (projet Task Manager)</h1>
+<p><strong>Objectif :</strong> comprendre <strong>ce quâ€™est Angular</strong>, <strong>Ã  quoi servent les piÃ¨ces du puzzle</strong>, et voir <strong>un petit extrait de code</strong> pour chaque idÃ©e.<br><strong>Projet fil rouge :</strong> une app de <strong>tÃ¢ches</strong> (liste, ajout, suppression, terminÃ©), comme dans le support 1kB.</p>
+<hr>
+<h1>Partie A â€” Angular, câ€™est quoi exactement ?</h1>
+<h2>A1. Framework, pas une simple librairie</h2>
+<ul>
+<li>Une <strong>librairie</strong> (ex. une lib pour des graphiques) : vous lâ€™appelez dans <em>votre</em> code quand vous voulez.</li>
+<li>Un <strong>framework</strong> comme Angular : il <strong>structure</strong> toute lâ€™application (organisation des fichiers, cycle de vie des Ã©crans, navigation, injection de services). Vous <strong>remplissez</strong> les cases (composants, routes, services) selon ses rÃ¨gles.</li>
+</ul>
+<p><strong>En une phrase :</strong> Angular vous aide Ã  construire une <strong>application web</strong> oÃ¹ lâ€™interface se met Ã  jour <strong>sans recharger la page</strong> Ã  chaque clic, en gardant le code <strong>organisÃ©</strong> et <strong>testable</strong>.</p>
+<h2>A2. SPA (Single Page Application)</h2>
+<table>
+<thead>
+<tr>
+<th>Site Â« classique Â» (multi-pages)</th>
+<th>SPA (Angular, React, Vueâ€¦)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chaque lien charge une <strong>nouvelle page HTML</strong> depuis le serveur.</td>
+<td>On charge <strong>une fois</strong> <code>index.html</code> + le bundle JavaScript.</td>
+</tr>
+<tr>
+<td>Le serveur renvoie souvent du HTML <strong>dÃ©jÃ  prÃªt</strong>.</td>
+<td>Le serveur renvoie souvent du <strong>JSON</strong> ; le <strong>navigateur</strong> met Ã  jour le DOM.</td>
+</tr>
+</tbody></table>
+<p><strong>Exemple concret :</strong> dans Gmail ou Google Maps, vous restez sur la mÃªme Â« page Â» : le contenu change sans flash blanc complet. Angular sert Ã  <strong>fabriquer</strong> ce type dâ€™expÃ©rience.</p>
+<h2>A3. Pourquoi Angular impose TypeScript</h2>
+<p>Angular est Ã©crit pour <strong>TypeScript</strong> (JavaScript + types). Les types aident Ã  :</p>
+<ul>
+<li>attraper des erreurs <strong>avant</strong> lâ€™exÃ©cution (ex. passer un <code>string</code> lÃ  oÃ¹ un <code>number</code> est attendu) ;</li>
+<li><strong>autocomplÃ©tion</strong> dans lâ€™Ã©diteur ;</li>
+<li>documenter <strong>ce quâ€™est</strong> une <code>Task</code> (titre, date, etc.).</li>
+</ul>
+<p><strong>Petit exemple sans Angular (TypeScript pur) :</strong></p>
+<pre><code class="language-typescript">type Task = { title: string; done: boolean };
+
+function line(t: Task): string {
+  return `${t.title} â€” ${t.done ? &#39;fait&#39; : &#39;Ã  faire&#39;}`;
+}
+</code></pre>
+<p>Ici, <code>Task</code> dÃ©crit la <strong>forme</strong> du donnÃ©es. Angular utilise la mÃªme idÃ©e partout dans lâ€™app.</p>
+<h2>A4. Les piliers du framework (vue dâ€™ensemble)</h2>
+<table>
+<thead>
+<tr>
+<th>Pilier</th>
+<th>RÃ´le</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Composants</strong></td>
+<td>Une <strong>brique dâ€™interface</strong> : logique + HTML + CSS.</td>
+</tr>
+<tr>
+<td><strong>Templates</strong></td>
+<td>Le HTML qui <strong>parle</strong> Ã  Angular (bindings, boucles, conditions).</td>
+</tr>
+<tr>
+<td><strong>Services</strong></td>
+<td>Logique <strong>partagÃ©e</strong> (API, Ã©tat mÃ©tier) injectÃ©e lÃ  oÃ¹ besoin.</td>
+</tr>
+<tr>
+<td><strong>Routing</strong></td>
+<td>Associer une <strong>URL</strong> (<code>/add</code>) Ã  un <strong>composant</strong> (formulaire).</td>
+</tr>
+<tr>
+<td><strong>Injection de dÃ©pendances</strong></td>
+<td>Angular <strong>crÃ©e</strong> et <strong>fournit</strong> les services (vous ne faites pas <code>new MyService()</code> partout).</td>
+</tr>
+</tbody></table>
+<hr>
+<h1>Partie B â€” Chaque concept, avec un mini-exemple</h1>
+<h2>B1. Composant : la brique de base</h2>
+<p>Un composant = <strong>une classe TypeScript</strong> dÃ©corÃ©e avec <code>@Component</code> + <strong>un template</strong> (HTML) + <strong>optionnellement</strong> du CSS.</p>
+<p><strong>Exemple minimal (standalone, Angular moderne) :</strong></p>
+<pre><code class="language-typescript">import { Component } from &#39;@angular/core&#39;;
+
+@Component({
+  selector: &#39;app-hello&#39;,
+  standalone: true,
+  template: `&lt;p&gt;{{ message }}&lt;/p&gt;`,
+})
+export class Hello {
+  message = &#39;Bonjour Angular&#39;;
+}
+</code></pre>
+<p><strong>Ã€ retenir :</strong></p>
+<ul>
+<li><code>selector: &#39;app-hello&#39;</code> â†’ vous placez <code>&lt;app-hello&gt;&lt;/app-hello&gt;</code> dans un autre template.</li>
+<li><code>standalone: true</code> â†’ pas besoin de <code>NgModule</code> pour ce composant (dÃ©marage courant en v17+).</li>
+<li><code>{{ message }}</code> â†’ <strong>interpolation</strong> : affiche la valeur de <code>message</code> dans le HTML.</li>
+</ul>
+<p><strong>Dans le navigateur :</strong> le <code>&lt;p&gt;</code> affiche <code>Bonjour Angular</code>.</p>
+<hr>
+<h2>B2. Interpolation <code>{{ }}</code></h2>
+<p>Affiche une <strong>expression</strong> liÃ©e au composant.</p>
+<pre><code class="language-html">{{ title }}
+{{ 1 + 1 }}
+{{ user().name }}
+</code></pre>
+<p><strong>RÃ¨gle :</strong> lâ€™expression est Ã©valuÃ©e dans le <strong>contexte du composant</strong> (propriÃ©tÃ©s et mÃ©thodes <strong>publiques</strong>).</p>
+<hr>
+<h2>B3. Binding de propriÃ©tÃ© <code>[property]=&quot;...&quot;</code></h2>
+<p>Vous <strong>passez une valeur</strong> du TypeScript vers une <strong>propriÃ©tÃ©</strong> du DOM ou dâ€™un composant enfant.</p>
+<pre><code class="language-html">&lt;!-- Valeur dynamique du placeholder --&gt;
+&lt;input [placeholder]=&quot;hint&quot; /&gt;
+
+&lt;!-- Image dont l&#39;URL vient du composant --&gt;
+&lt;img [src]=&quot;logoUrl&quot; alt=&quot;Logo&quot; /&gt;
+</code></pre>
+<p><strong>Sans crochets</strong> : <code>src=&quot;logoUrl&quot;</code> serait une <strong>chaÃ®ne littÃ©rale</strong> <code>&quot;logoUrl&quot;</code>, pas la variable.</p>
+<hr>
+<h2>B4. Binding dâ€™Ã©vÃ©nement <code>(event)=&quot;...&quot;</code></h2>
+<p>Ã‰coute un Ã©vÃ©nement DOM (ou custom) et appelle une <strong>mÃ©thode</strong> du composant.</p>
+<pre><code class="language-html">&lt;button type=&quot;button&quot; (click)=&quot;save()&quot;&gt;Enregistrer&lt;/button&gt;
+</code></pre>
+<pre><code class="language-typescript">export class Form {
+  save(): void {
+    console.log(&#39;clic enregistrer&#39;);
+  }
+}
+</code></pre>
+<p><strong><code>$event</code></strong> : contient lâ€™objet Ã©vÃ©nement (ex. <code>MouseEvent</code>).</p>
+<pre><code class="language-html">&lt;button (click)=&quot;logCoords($event)&quot;&gt;Clique&lt;/button&gt;
+</code></pre>
+<pre><code class="language-typescript">logCoords(event: MouseEvent): void {
+  console.log(event.clientX, event.clientY);
+}
+</code></pre>
+<hr>
+<h2>B5. RÃ©fÃ©rence de template <code>#nom</code></h2>
+<p>Pour lire la valeur dâ€™un <code>&lt;input&gt;</code> sans formulaire rÃ©actif au dÃ©but du cours :</p>
+<pre><code class="language-html">&lt;input #email type=&quot;email&quot; /&gt;
+&lt;button (click)=&quot;send(email.value)&quot;&gt;Envoyer&lt;/button&gt;
+</code></pre>
+<p><code>#email</code> = variable <strong>locale au template</strong> qui pointe vers lâ€™Ã©lÃ©ment DOM.</p>
+<hr>
+<h2>B6. Control flow : <code>@if</code>, <code>@for</code> (Angular 17+)</h2>
+<p>Remplacent les anciennes directives <code>*ngIf</code> / <code>*ngFor</code> (toujours possibles, mais le nouveau flux est plus lisible).</p>
+<p><strong>Condition :</strong></p>
+<pre><code class="language-html">@if (isLoggedIn()) {
+  &lt;p&gt;Bienvenue&lt;/p&gt;
+} @else {
+  &lt;p&gt;Connectez-vous&lt;/p&gt;
+}
+</code></pre>
+<p><strong>Boucle avec <code>track</code> obligatoire :</strong></p>
+<pre><code class="language-html">&lt;ul&gt;
+  @for (item of items(); track item.id) {
+    &lt;li&gt;{{ item.label }}&lt;/li&gt;
+  } @empty {
+    &lt;li&gt;Liste vide&lt;/li&gt;
+  }
+&lt;/ul&gt;
+</code></pre>
+<p><strong>Pourquoi <code>track item.id</code> ?</strong> Angular sait <strong>quelle ligne</strong> correspond Ã  quelle donnÃ©e quand la liste change (performances + animations correctes).</p>
+<hr>
+<h2>B7. Communication parent â†” enfant : <code>@Input</code> / <code>input()</code> et <code>@Output</code> / <code>output()</code></h2>
+<p><strong>Parent</strong> envoie un <strong>input</strong> vers lâ€™enfant :</p>
+<pre><code class="language-typescript">// enfant
+import { Component, input } from &#39;@angular/core&#39;;
+
+@Component({
+  selector: &#39;app-badge&#39;,
+  standalone: true,
+  template: `&lt;span&gt;{{ label() }}&lt;/span&gt;`,
+})
+export class Badge {
+  label = input.required&lt;string&gt;();
+}
+</code></pre>
+<pre><code class="language-html">&lt;!-- parent --&gt;
+&lt;app-badge [label]=&quot;&#39;Urgent&#39;&quot; /&gt;
+</code></pre>
+<p><strong>Enfant</strong> envoie un <strong>Ã©vÃ©nement</strong> au parent :</p>
+<pre><code class="language-typescript">// enfant
+import { Component, output } from &#39;@angular/core&#39;;
+
+@Component({
+  selector: &#39;app-pick&#39;,
+  standalone: true,
+  template: `&lt;button (click)=&quot;chosen.emit(&#39;A&#39;)&quot;&gt;Choisir A&lt;/button&gt;`,
+})
+export class Pick {
+  chosen = output&lt;string&gt;();
+}
+</code></pre>
+<pre><code class="language-html">&lt;!-- parent --&gt;
+&lt;app-pick (chosen)=&quot;onPick($event)&quot; /&gt;
+</code></pre>
+<hr>
+<h2>B8. Service + injection de dÃ©pendances</h2>
+<p>Un <strong>service</strong> = classe avec <code>@Injectable</code>, souvent <code>providedIn: &#39;root&#39;</code> pour <strong>une seule instance</strong> dans toute lâ€™app.</p>
+<pre><code class="language-typescript">import { Injectable } from &#39;@angular/core&#39;;
+
+@Injectable({ providedIn: &#39;root&#39; })
+export class CounterService {
+  private count = 0;
+
+  increment(): number {
+    this.count += 1;
+    return this.count;
+  }
+}
+</code></pre>
+<p><strong>Utilisation dans un composant (fonction <code>inject</code>, moderne) :</strong></p>
+<pre><code class="language-typescript">import { Component, inject } from &#39;@angular/core&#39;;
+import { CounterService } from &#39;./counter.service&#39;;
+
+@Component({
+  standalone: true,
+  template: `&lt;button (click)=&quot;click()&quot;&gt;{{ n }}&lt;/button&gt;`,
+})
+export class Ui {
+  private counter = inject(CounterService);
+  n = 0;
+
+  click(): void {
+    this.n = this.counter.increment();
+  }
+}
+</code></pre>
+<p><strong>Pourquoi ne pas faire <code>new CounterService()</code> ?</strong><br>Pour que Angular gÃ¨re <strong>une</strong> instance, les <strong>tests</strong> puissent remplacer le service par un faux, et les <strong>dÃ©pendances</strong> restent explicites.</p>
+<hr>
+<h2>B9. Routing : URL â†’ composant</h2>
+<p><strong>DÃ©claration des routes</strong> (<code>app.routes.ts</code>) :</p>
+<pre><code class="language-typescript">import { Routes } from &#39;@angular/router&#39;;
+import { Home } from &#39;./home/home&#39;;
+import { About } from &#39;./about/about&#39;;
+
+export const routes: Routes = [
+  { path: &#39;&#39;, component: Home },
+  { path: &#39;about&#39;, component: About },
+  { path: &#39;**&#39;, redirectTo: &#39;&#39; },
+];
+</code></pre>
+<p><strong>Dans le template</strong> : <code>&lt;router-outlet /&gt;</code> = <strong>emplacement</strong> oÃ¹ Angular affiche le composant de la route active.</p>
+<p><strong>Navigation dÃ©clarative :</strong></p>
+<pre><code class="language-html">&lt;a routerLink=&quot;/about&quot;&gt;Ã€ propos&lt;/a&gt;
+</code></pre>
+<p><strong>Navigation programmatique :</strong></p>
+<pre><code class="language-typescript">import { Router } from &#39;@angular/router&#39;;
+import { inject } from &#39;@angular/core&#39;;
+
+const router = inject(Router);
+router.navigate([&#39;/about&#39;]);
+</code></pre>
+<hr>
+<h2>B10. HttpClient et Observables (aperÃ§u)</h2>
+<p>Les appels HTTP en Angular retournent un <strong><code>Observable</code></strong> (RxJS) : un <strong>flux</strong> qui peut Ã©mettre une valeur puis se terminer.</p>
+<p><strong>Configuration minimale</strong> (<code>app.config.ts</code>) :</p>
+<pre><code class="language-typescript">import { provideHttpClient } from &#39;@angular/common/http&#39;;
+
+export const appConfig = {
+  providers: [provideHttpClient()],
+};
+</code></pre>
+<p><strong>Service :</strong></p>
+<pre><code class="language-typescript">import { HttpClient } from &#39;@angular/common/http&#39;;
+import { inject, Injectable } from &#39;@angular/core&#39;;
+import { Observable } from &#39;rxjs&#39;;
+
+type User = { id: number; name: string };
+
+@Injectable({ providedIn: &#39;root&#39; })
+export class UserApi {
+  private http = inject(HttpClient);
+
+  getAll(): Observable&lt;User[]&gt; {
+    return this.http.get&lt;User[]&gt;(&#39;https://api.example.com/users&#39;);
+  }
+}
+</code></pre>
+<p><strong>Composant (souscription simple) :</strong></p>
+<pre><code class="language-typescript">ngOnInit(): void {
+  this.userApi.getAll().subscribe((users) =&gt; {
+    console.log(users);
+  });
+}
+</code></pre>
+<p><strong>Astuce dÃ©butant :</strong> dans les templates, le <strong>pipe <code>async</code></strong> peut souscrire pour vous (et se dÃ©sabonne Ã  la destruction). Avec les <strong>signals</strong> mis Ã  jour dans le service, on peut aussi exposer <code>tasks()</code> directement dans le template.</p>
+<hr>
+<h2>B11. Signals (rÃ©activitÃ© simple)</h2>
+<p>Un <strong>signal</strong> est une valeur <strong>rÃ©active</strong> : quand elle change, Angular peut mettre Ã  jour le template.</p>
+<pre><code class="language-typescript">import { Component, signal, computed } from &#39;@angular/core&#39;;
+
+@Component({
+  standalone: true,
+  template: `
+    &lt;p&gt;Compteur : {{ count() }}&lt;/p&gt;
+    &lt;button (click)=&quot;increment()&quot;&gt;+1&lt;/button&gt;
+  `,
+})
+export class Counter {
+  count = signal(0);
+
+  increment(): void {
+    this.count.update((v) =&gt; v + 1);
+  }
+}
+</code></pre>
+<p><strong>Double</strong> : <code>count()</code> pour <strong>lire</strong> (dans le template ou en TS). <code>set</code> / <code>update</code> pour <strong>Ã©crire</strong>.</p>
+<p><strong>Pourquoi câ€™est important en Angular rÃ©cent (zoneless) :</strong> sans Zone.js, la mise Ã  jour de lâ€™Ã©cran doit passer par des mÃ©canismes <strong>connus</strong> dâ€™Angular (signals, Ã©vÃ©nements, async pipe, etc.).</p>
+<hr>
+<h2>B12. Pipes (formatage dans le template)</h2>
+<p>Un <strong>pipe</strong> transforme une valeur pour lâ€™affichage.</p>
+<pre><code class="language-html">{{ &#39;hello world&#39; | titlecase }}
+{{ prix | currency: &#39;EUR&#39; }}
+{{ dateIso | date: &#39;dd/MM/yyyy&#39; }}
+</code></pre>
+<p><strong>Important :</strong> en standalone, importez le pipe (ex. <code>DatePipe</code>, <code>TitleCasePipe</code>) dans le <code>imports</code> du composant.</p>
+<hr>
+<h1>Partie C â€” Comment notre projet Task Manager utilise tout Ã§a</h1>
+<h2>C1. ModÃ¨le <code>Task</code></h2>
+<pre><code class="language-typescript">export type Task = {
+  id: string;
+  title: string;
+  desc: string;
+  date: string;
+  done: boolean;
+};
+
+export function createTaskId(): string {
+  return crypto.randomUUID();
+}
+</code></pre>
+<ul>
+<li><strong><code>id</code></strong> : identifiant <strong>stable</strong> (UUID navigateur ou renvoyÃ© par lâ€™API Mockoon).</li>
+<li><strong>Ne pas</strong> se fier Ã  lâ€™<strong>index</strong> dans le tableau aprÃ¨s suppressions ou sync serveur.</li>
+</ul>
+<h2>C2. DÃ©coupage des composants</h2>
+<table>
+<thead>
+<tr>
+<th>Composant</th>
+<th>RÃ´le</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>App</code></td>
+<td>Racine : contient le <code>Layout</code>.</td>
+</tr>
+<tr>
+<td><code>Layout</code></td>
+<td>Header + <code>&lt;router-outlet /&gt;</code> pour les pages.</td>
+</tr>
+<tr>
+<td><code>Header</code></td>
+<td>Titre + liens <code>routerLink</code> vers <code>/</code> et <code>/add</code>.</td>
+</tr>
+<tr>
+<td><code>TaskList</code></td>
+<td>Charge les tÃ¢ches, boucle <code>@for</code> sur <code>tasksService.tasks()</code>.</td>
+</tr>
+<tr>
+<td><code>TaskAdd</code></td>
+<td>Formulaire <code>addTask</code> + <code>router.navigate([&#39;/&#39;])</code> aprÃ¨s ajout.</td>
+</tr>
+<tr>
+<td><code>TaskItem</code></td>
+<td><code>input</code> <code>task</code>, boutons terminÃ© / supprimer, <code>output</code> <code>deleteTask</code>.</td>
+</tr>
+</tbody></table>
+<h2>C3. Service <code>TasksService</code></h2>
+<ul>
+<li><strong>HttpClient</strong> pour <code>GET/POST/DELETE</code> sur <code>http://localhost:3000/tasks</code>.</li>
+<li><strong>Signal</strong> <code>tasks</code> pour la liste : la vue se met Ã  jour quand le signal change.</li>
+<li><strong><code>catchError</code></strong> : si lâ€™API nâ€™est pas lancÃ©e, donnÃ©es de secours pour continuer Ã  apprendre sans Mockoon.</li>
+</ul>
+<h2>C4. Fichiers de dÃ©marrage utiles Ã  connaÃ®tre</h2>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>RÃ´le</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>index.html</code></td>
+<td><code>&lt;app-root&gt;</code> : montage de lâ€™app.</td>
+</tr>
+<tr>
+<td><code>main.ts</code></td>
+<td><code>bootstrapApplication(App, appConfig)</code>.</td>
+</tr>
+<tr>
+<td><code>app.config.ts</code></td>
+<td><code>provideRouter</code>, <code>provideHttpClient</code>, etc.</td>
+</tr>
+<tr>
+<td><code>app.routes.ts</code></td>
+<td>Tableau <code>Routes</code>.</td>
+</tr>
+</tbody></table>
+<hr>
+<h1>Partie D â€” Commandes CLI utiles</h1>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Installer les paquets</td>
+<td><code>npm install</code></td>
+</tr>
+<tr>
+<td>Lancer le serveur de dev</td>
+<td><code>npm run start</code></td>
+</tr>
+<tr>
+<td>CrÃ©er un composant</td>
+<td><code>ng generate component nom</code></td>
+</tr>
+<tr>
+<td>CrÃ©er un service</td>
+<td><code>ng generate service nom</code></td>
+</tr>
+<tr>
+<td>Build de production</td>
+<td><code>npm run build</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h1>Partie E â€” PiÃ¨ges frÃ©quents (dÃ©butants)</h1>
+<ol>
+<li><strong>Oublier <code>imports</code></strong> dans <code>@Component</code> (standalone) : le template ne reconnaÃ®t pas <code>*</code>, <code>RouterLink</code>, <code>DatePipe</code>, etc.</li>
+<li><strong>Oublier <code>track</code></strong> dans <code>@for</code> â†’ erreur de compilation.</li>
+<li><strong>Penser que <code>Observable</code> = <code>Promise</code></strong> : HTTP est <strong>lazy</strong> ; sans <code>subscribe</code> (ou pipe async / opÃ©rateurs), la requÃªte <strong>ne part pas</strong> (selon le cas).</li>
+<li><strong>Mettre Ã  jour un simple tableau</strong> sans signal / sans dÃ©tection adaptÃ©e en zoneless â†’ lâ€™Ã©cran ne se rafraÃ®chit pas toujours.</li>
+</ol>
+<hr>
+<h1>SynthÃ¨se en une page</h1>
+<p><strong>Angular</strong> = framework pour <strong>SPAs</strong> structurÃ©es en <strong>composants</strong>, avec <strong>services</strong> injectables, <strong>routing</strong> par URL, <strong>HTTP</strong> typÃ©, et <strong>rÃ©activitÃ©</strong> moderne (<strong>signals</strong> + templates).<br><strong>Votre projet</strong> applique ces idÃ©es avec : <strong>types TypeScript</strong> (<code>Task</code>), <strong>UI dÃ©coupÃ©e</strong> (liste / formulaire / ligne), <strong>navigation</strong> (<code>/</code>, <code>/add</code>), <strong>Ã©tat</strong> via <strong>service + signal</strong>, et <strong>API</strong> optionnelle (Mockoon).</p>
+<hr>
+<p><em>Document dâ€™accompagnement â€” projet Â« angular-training Â» â€” Task Manager. Ã€ combiner avec la doc officielle : <a href="https://angular.dev">angular.dev</a>.</em></p>
+</body>
+</html>

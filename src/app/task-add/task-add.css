@@ -73,3 +73,45 @@
 .task-add > button:active {
   transform: translateY(0);
 }
+
+.task-add p {
+  margin: -0.4rem 0 0;
+  font-size: 0.82rem;
+  color: #dc2626;
+}
+
+.task-add button {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
+  box-shadow: 0 6px 18px rgba(59, 91, 219, 0.35);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
+}
+
+.task-add button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(59, 91, 219, 0.42);
+  filter: brightness(1.03);
+}
+
+.task-add button:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(59, 91, 219, 0.3);
+}
+
+.task-add button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  box-shadow: none;
+}
