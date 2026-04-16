@@ -1,9 +1,16 @@
-<li [class.completed]="task().done">
-  <span>{{ task().title | titlecase }}</span>
-  —
-  <span>{{ task().desc | titlecase }}</span>
-  —
-  <span>{{ task().date | date: 'dd MMM yyyy' }}</span>
-  <button type="button" (click)="toggleDone()">✅</button>
-  <button type="button" (click)="emitDelete()">❌</button>
+<li
+  class="task-card"
+  [class.completed]="task().done"
+>
+  <div class="task-card__main">
+    <span class="task-card__title">{{ task().title | titlecase }}</span>
+    <span class="task-card__sep">·</span>
+    <span class="task-card__desc">{{ task().desc | titlecase }}</span>
+    <span class="task-card__sep">·</span>
+    <span class="task-card__date">{{ task().date | date: 'dd MMM yyyy' }}</span>
+  </div>
+  <div class="task-card__actions">
+    <button type="button" (click)="toggleDone()" title="Terminer / annuler">✅</button>
+    <button type="button" (click)="emitDelete()" title="Supprimer">❌</button>
+  </div>
 </li>

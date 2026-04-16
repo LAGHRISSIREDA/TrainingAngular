@@ -1,0 +1,10 @@
+.layout {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 1rem 2.5rem;
+  min-height: 100vh;
+}
+
+.layout main {
+  padding-top: 1.25rem;
+}

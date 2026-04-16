@@ -1,10 +1,15 @@
-<header>
-  <h1>{{ title }}</h1>
-  <hr />
-  <nav>
-    <a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }"
-      >Liste</a
-    >
-    <a routerLink="/add" routerLinkActive="active-link">Ajouter</a>
-  </nav>
+<header class="app-header">
+  <div class="app-header__card">
+    <h1 class="app-title">{{ title }}</h1>
+    <nav class="nav" aria-label="Navigation principale">
+      <a
+        routerLink="/"
+        routerLinkActive="active-link"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav__link"
+        >Liste</a
+      >
+      <a routerLink="/add" routerLinkActive="active-link" class="nav__link">Ajouter</a>
+    </nav>
+  </div>
 </header>

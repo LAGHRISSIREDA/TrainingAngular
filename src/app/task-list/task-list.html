@@ -4,7 +4,7 @@
     @for (task of tasksService.tasks(); track task.id) {
       <app-task-item [task]="task" (deleteTask)="onDelete($event)" />
     } @empty {
-      <li>Aucune tâche pour le moment.</li>
+      <li class="empty-hint">Aucune tâche pour le moment.</li>
     }
   </ul>
 </section>
